@@ -44,7 +44,7 @@ async function aiBrief(quiet: Customer360Row[]): Promise<string | null> {
   const anthropic = new Anthropic();
 
   const facts = quiet
-    .slice(0, 10)
+    .slice(0, 5)
     .map(
       (r) =>
         `- ${label(r)} (${r.email}): ${money(r.revenue, r.currency)} in the last year, ` +
@@ -58,7 +58,7 @@ async function aiBrief(quiet: Customer360Row[]): Promise<string | null> {
 
   const res = await anthropic.messages.create({
     model: CLAUDE_MODEL,
-    max_tokens: 600,
+    max_tokens: 1000,
     messages: [
       {
         role: "user",
@@ -71,8 +71,8 @@ async function aiBrief(quiet: Customer360Row[]): Promise<string | null> {
       },
     ],
   });
-  const block = res.content[0];
-  return block?.type === "text" ? block.text.trim() : null;
+  const block = res.content.find((b) => b.type === "text");
+  return block && block.type === "text" ? block.text.trim() : null;
 }
 
 const rows = customer360();
